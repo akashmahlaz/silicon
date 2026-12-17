@@ -2,31 +2,47 @@
 //  siliconApp.swift
 //  silicon
 //
-//  Created by apple on 17/12/26.
+//  Silicon: a light, native code editor for working with language models.
+//  Each folder opens in its own window; Settings has General, Providers,
+//  Editor and Account.
 //
 
 import SwiftUI
-import SwiftData
 
 @main
-struct siliconApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+struct SiliconApp: App {
+    /// The id of the folder window group, used by File › New Window.
+    static let windowID = "folder"
 
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    @State private var settings = AppSettings()
+    @State private var providers = ProviderStore()
+    @State private var account = Account()
+    @State private var recents = RecentFolders()
 
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        WindowGroup(id: Self.windowID, for: FolderRef.self) { $ref in
+            RootView(ref: $ref)
+                .environment(settings)
+                .environment(providers)
+                .environment(account)
+                .environment(recents)
+                .preferredColorScheme(.light)
         }
-        .modelContainer(sharedModelContainer)
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
+        .commands {
+            SiliconCommands(settings: settings, providers: providers, account: account, recents: recents)
+        }
+
+        Settings {
+            SettingsView()
+                .environment(settings)
+                .environment(providers)
+                .environment(account)
+                .environment(recents)
+                .preferredColorScheme(.light)
+        }
+        .windowStyle(.hiddenTitleBar)
+        .windowResizability(.contentSize)
     }
 }
