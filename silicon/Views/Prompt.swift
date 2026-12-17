@@ -278,7 +278,7 @@ struct ProblemCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             switch resolution {
-            case .none: open
+            case .none: self.open
             case .done:
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.circle.fill")

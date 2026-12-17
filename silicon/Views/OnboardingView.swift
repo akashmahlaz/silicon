@@ -74,6 +74,7 @@ struct OnboardingView: View {
             morph
             caption
             quietLine
+            skipSignInButton
             continueButton
         }
         .frame(width: 1060, height: 680)
@@ -89,9 +90,10 @@ struct OnboardingView: View {
         }
         .task { startBeat(1) }
         .alert("Sign in didn’t finish", isPresented: $signInFailed) {
+            Button("Continue Without Signing In") { signedIn() }
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Try Sign in with Apple again. Nothing was shared.")
+            Text("Sign in with Apple isn’t available in this local build. You can continue without signing in.")
         }
     }
 
@@ -220,6 +222,17 @@ struct OnboardingView: View {
     private var continueVisible: Bool {
         (beat == 1 && continueShown) || (beat == 2 && signed && ready)
     }
+    private var skipVisible: Bool { beat == 2 && !signed }
+
+    private var skipSignInButton: some View {
+        Button("Continue without signing in") { signedIn() }
+            .buttonStyle(.pill(.quiet, height: 34, font: .system(size: 13, weight: .medium), horizontal: 18))
+            .frame(width: 1060)
+            .offset(y: 392)
+            .opacity(skipVisible ? 1 : 0)
+            .allowsHitTesting(skipVisible)
+            .animation(.easeOut(duration: 0.3), value: skipVisible)
+    }
 
     private var continueButton: some View {
         Button("Continue") { next() }
@@ -312,7 +325,10 @@ struct OnboardingView: View {
         if beat == 2 && !signed {
             text = "No password. Your email can stay hidden."
         } else if beat == 2 {
-            text = "Signed in. Apple Intelligence is ready, right on this Mac."; top = 332
+            text = account.isSignedIn
+                ? "Signed in. Apple Intelligence is ready, right on this Mac."
+                : "Apple Intelligence is ready, right on this Mac."
+            top = 332
         } else if beat == 3 && phase == .idle && !targeted {
             text = "Now give it a place to work. Drag a folder onto this window."; top = 332
         } else {

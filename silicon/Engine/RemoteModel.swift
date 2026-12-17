@@ -176,7 +176,7 @@ nonisolated enum RemoteModel {
 
     /// Sends a one-line request so "Test connection" can say Connected.
     static func test(_ provider: Provider, key: String?) async -> String? {
-        let request = EditRequest(instructions: "Reply with OK.", prompt: "OK?", root: URL(filePath: "/"), fileList: [])
+        let request = EditRequest(instructions: "Reply with OK.", prompt: "OK?", root: URL(filePath: "/"), fileList: [], blocked: [])
         do {
             for try await event in stream(request, provider: provider, key: key) {
                 if case .text = event { return nil }
